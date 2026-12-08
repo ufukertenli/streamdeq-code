@@ -405,6 +405,7 @@ class MDEQNet(nn.Module):
         f_thres = kwargs.get('f_thres', self.f_thres)
         b_thres = kwargs.get('b_thres', self.b_thres)
         deq_ = kwargs.get('deq_mode', True)
+        video = kwargs.get('video', False)
         
         x = x_[0]
         if x_[1] is not None:
@@ -439,11 +440,13 @@ class MDEQNet(nn.Module):
 
         # Multiscale Deep Equilibrium!
         if not deq_mode:
-            if self.stoch and self.unroll:
+            if self.stoch and self.unroll and not video:
                 break_point = torch.randint(0, self.num_layers, (1,))
             for layer_ind in range(self.num_layers):
                 z1 = func(z1)
-                if self.stoch and self.unroll and break_point == layer_ind:
+                if video and ((f_thres - 1) == layer_ind) and self.unroll:
+                    break
+                if self.stoch and self.unroll and not video and break_point == layer_ind:
                     break
             new_z1 = z1
             if self.training:

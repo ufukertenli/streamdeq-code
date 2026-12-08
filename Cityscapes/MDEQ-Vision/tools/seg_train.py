@@ -237,8 +237,8 @@ def main():
                         map_location=lambda storage, loc: storage)
             best_mIoU = checkpoint['best_mIoU']
             last_epoch = checkpoint['epoch']
-            writer_dict['train_global_steps'] = checkpoint['writer_dict']['train_global_steps']
-            writer_dict['valid_global_steps'] = checkpoint['writer_dict']['valid_global_steps']
+            writer_dict['train_global_steps'] = checkpoint['train_global_steps']
+            writer_dict['valid_global_steps'] = checkpoint['valid_global_steps']
             model.module.load_state_dict(checkpoint['state_dict'])
             optimizer.load_state_dict(checkpoint['optimizer'])
             
@@ -290,6 +290,8 @@ def main():
                 'state_dict': model.module.state_dict(),
                 'optimizer': optimizer.state_dict(),
                 'lr_scheduler': lr_scheduler.state_dict(),
+                'train_global_steps': writer_dict['train_global_steps'],
+                'valid_global_steps': writer_dict['valid_global_steps'],
             }, os.path.join(final_output_dir,'checkpoint.pth.tar'))
 
             if mean_IoU > best_mIoU:

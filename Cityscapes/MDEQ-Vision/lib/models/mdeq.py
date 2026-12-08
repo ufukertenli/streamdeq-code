@@ -227,6 +227,9 @@ class MDEQSegNet(MDEQNet):
             return self.segment(y), jac_loss, sradius
         elif mode != 'stream':
             raise ValueError('Mode is not defined.')
+        if self.unroll:
+            # UR-/SUR-StreamDEQ: unroll DEQ.F_THRES steps per frame, starting from the previous frame's representation
+            kwargs.update({'deq_mode': False, 'video': True})
         y, jac_loss, sradius = self._forward([x, self.prev_outs], train_step, **kwargs)
         self.prev_outs = y.copy()
         return self.segment(y), jac_loss, sradius

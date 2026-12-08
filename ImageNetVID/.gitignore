@@ -23,6 +23,7 @@ downloads/
 eggs/
 .eggs/
 lib/
+!mmdet/models/backbones/lib/
 lib64/
 parts/
 sdist/

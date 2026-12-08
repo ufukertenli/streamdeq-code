@@ -87,4 +87,4 @@ TEST:
   BATCH_SIZE_PER_GPU: 1
   FLIP_TEST: false
   MULTI_SCALE: false
-  MODEL_FILE: 'pretrained_models/MDEQ_XL_Seg.pkl'
+  MODEL_FILE: 'output/cityscapes/seg_mdeq_XL_unroll_20/best.pth'

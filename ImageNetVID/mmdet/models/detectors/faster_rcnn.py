@@ -14,7 +14,7 @@ class FasterRCNN(TwoStageDetector):
                  test_cfg,
                  neck=None,
                  pretrained=None):
-        super(_FasterRCNN, self).__init__(
+        super(FasterRCNN, self).__init__(
             backbone=backbone,
             neck=neck,
             rpn_head=rpn_head,

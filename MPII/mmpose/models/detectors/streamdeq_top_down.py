@@ -170,6 +170,8 @@ class StreamDEQ_TopDown(BasePose):
     def forward_test(self, img, img_metas, return_heatmap=False, **kwargs):
         """Defines the computation performed at every call when testing."""
         deq_mode = False if self.backbone.unroll == True else True
+        # Unrolled models unroll `f_thres` steps per frame
+        video = True if self.backbone.unroll == True else False
         
         if isinstance(img, list):
             assert img[0].size(0) == len(img_metas)
@@ -182,15 +184,15 @@ class StreamDEQ_TopDown(BasePose):
 
         result = {}
         if len(img) == 1:
-            features_, _, _ = self.backbone(img[0], f_thres=self.f_thres, deq_mode=deq_mode)
+            features_, _, _ = self.backbone(img[0], f_thres=self.f_thres, deq_mode=deq_mode, video=video)
         else:
             for idx in range(len(img)):
                 if idx == 0:
-                    features_, _, _ = self.backbone(img[0], f_thres=self.f_thres, deq_mode=deq_mode)
+                    features_, _, _ = self.backbone(img[0], f_thres=self.f_thres, deq_mode=deq_mode, video=video)
                 else:
                     inp_list = [img[idx]]
                     inp_list.extend(features_)
-                    features_, _, _ = self.backbone(inp_list, f_thres=self.f_thres, deq_mode=deq_mode)
+                    features_, _, _ = self.backbone(inp_list, f_thres=self.f_thres, deq_mode=deq_mode, video=video)
         features = features_[3]
         
         if self.with_neck:
@@ -202,17 +204,17 @@ class StreamDEQ_TopDown(BasePose):
         if self.test_cfg.get('flip_test', True):
             if len(img) == 1:
                 img_flipped = img[0].flip(3)
-                features_flipped_, _, _ = self.backbone(img_flipped, f_thres=self.f_thres, deq_mode=deq_mode)
+                features_flipped_, _, _ = self.backbone(img_flipped, f_thres=self.f_thres, deq_mode=deq_mode, video=video)
             else:
                 for idx in range(len(img)):
                     if idx == 0:
                         img_flipped = img[0].flip(3)
-                        features_flipped_, _, _ = self.backbone(img_flipped, f_thres=self.f_thres, deq_mode=deq_mode)
+                        features_flipped_, _, _ = self.backbone(img_flipped, f_thres=self.f_thres, deq_mode=deq_mode, video=video)
                     else:
                         img_flipped = img[idx].flip(3)
                         inp_list = [img_flipped]
                         inp_list.extend(features_)
-                        features_flipped_, _, _ = self.backbone(inp_list, f_thres=self.f_thres, deq_mode=deq_mode)
+                        features_flipped_, _, _ = self.backbone(inp_list, f_thres=self.f_thres, deq_mode=deq_mode, video=video)
             features_flipped = features_flipped_[3]
             if self.with_neck:
                 features_flipped = self.neck(features_flipped)
